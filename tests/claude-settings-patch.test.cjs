@@ -37,7 +37,7 @@ assert.equal(settings.hooks.Notification[0].hooks[0].command, 'custom-notificati
 assert.equal(settings.hooks.Stop[0].hooks[0].command, 'custom-stop');
 for (const event of ['Notification', 'Stop']) {
   const hooks = settings.hooks[event].flatMap(group => group.hooks);
-  assert.equal(hooks.filter(hook => hook.command.includes('tmux-attention.sh')).length, 1);
+  assert.equal(hooks.filter(hook => hook.command.includes('tmux-attention.sh')).length, 0);
   assert.ok(hooks.every(hook => !hook.command.includes('@ci')));
 }
 const first = JSON.stringify(settings);

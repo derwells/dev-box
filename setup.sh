@@ -71,12 +71,14 @@ echo "=== agent-shared: one instruction source rendered for Claude, Codex, OpenC
 # generated from instructions/common.md + the per-app adapter. Edit the sources
 # and re-run sync.py; never edit the generated files.
 mkdir -p "$H/.config/agent-shared/instructions"
-install -m 0644 "$PAYLOAD"/agent-shared/instructions/*.md "$H/.config/agent-shared/instructions/"
-install -m 0755 "$PAYLOAD/agent-shared/sync.py" "$H/.config/agent-shared/sync.py"
-# Generic skills versioned with sync.py (full sync.py also links them; the
-# fresh-box --instructions-only run below does not, so link them here).
+# Each file only where it is missing: these copies are older than the ones an
+# existing machine uses. The skill is versioned with sync.py (full sync.py also
+# links it; the --instructions-only run below does not, so link it here).
 mkdir -p "$H/.config/agent-shared/skills/model-check" "$H/.claude/skills" "$H/.agents/skills"
-install -m 0644 "$PAYLOAD/agent-shared/skills/model-check/SKILL.md" "$H/.config/agent-shared/skills/model-check/SKILL.md"
+(cd "$PAYLOAD/agent-shared" && find instructions sync.py skills/model-check/SKILL.md -type f) | while read -r f; do
+  mode=0644; [ "$f" = sync.py ] && mode=0755
+  [ -e "$H/.config/agent-shared/$f" ] || install -m "$mode" "$PAYLOAD/agent-shared/$f" "$H/.config/agent-shared/$f"
+done
 ln -sfn "$H/.config/agent-shared/skills/model-check" "$H/.claude/skills/model-check"
 ln -sfn "$H/.config/agent-shared/skills/model-check" "$H/.agents/skills/model-check"
 chown -R "$USERNAME:$USERNAME" "$H/.config/agent-shared"
@@ -98,16 +100,10 @@ done
 ln -sfn "$ATTENTION_DIR/attention.py" "$H/.local/bin/agent-attention"
 install -m 0644 "$PAYLOAD/agent-attention/agent-attention.service" "$H/.config/systemd/user/agent-attention.service"
 install -m 0755 "$PAYLOAD/claude/hooks/tmux-attention.sh" "$H/.claude/hooks/tmux-attention.sh"
-# Enable on the user's next login, even when their systemd manager is not
-# running during first-boot provisioning. Start/restart it on an existing box.
-mkdir -p "$H/.config/systemd/user/default.target.wants"
-ln -sfn ../agent-attention.service "$H/.config/systemd/user/default.target.wants/agent-attention.service"
+# Retired: the files are installed, but the service is not enabled and no hook
+# calls it (claude-settings-patch.js). To use it again:
+#   systemctl --user enable --now agent-attention.service
 chown -R "$USERNAME:$USERNAME" "$ATTENTION_DIR" "$H/.local/bin" "$H/.config/systemd" "$H/.claude/hooks"
-ATTENTION_UID=$(id -u "$USERNAME")
-if [ -S "/run/user/$ATTENTION_UID/bus" ]; then
-  run_user "XDG_RUNTIME_DIR=/run/user/$ATTENTION_UID systemctl --user daemon-reload"
-  run_user "XDG_RUNTIME_DIR=/run/user/$ATTENTION_UID systemctl --user restart agent-attention.service"
-fi
 echo "=== Shell environment (tmux, zsh, starship) ==="
 install -m 0644 "$PAYLOAD/home/tmux.conf" "$H/.tmux.conf"
 install -m 0644 "$PAYLOAD/home/zshenv" "$H/.zshenv"
