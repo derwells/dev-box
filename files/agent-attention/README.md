@@ -6,15 +6,15 @@ No model calls, network requests, or Telegram messages are made.
 
 ## Provisioning
 
-`setup.sh` installs this directory under `~/.local/share/agent-attention/`, links the
-`agent-attention` command into `~/.local/bin/`, and enables the user systemd service
-on login. If the user's service manager is already running, provisioning restarts
-the watcher immediately. The tmux include and systemd unit use the configured
-user's home directory. Python 3 is provided by cloud-init; there are no pip dependencies.
+`setup.sh` installs this directory under `~/.local/share/agent-attention/`, and links
+the `agent-attention` command into `~/.local/bin/`. The panel is retired: nothing enables its
+service, adds its hooks or loads its tmux include. `systemctl --user enable --now
+agent-attention.service` starts the service again. The tmux include and systemd unit use the
+configured user's home directory. Python 3 is provided by cloud-init; there are no pip dependencies.
 
 The base configuration is in `../home/tmux.conf`. The compatibility hook is in
-`../claude/hooks/tmux-attention.sh`; `../claude/claude-settings-patch.js` wires it into
-Notification/Stop while preserving unrelated hooks. Codex itself is optional and
+`../claude/hooks/tmux-attention.sh`; `../claude/claude-settings-patch.js` removes it from
+Notification/Stop and keeps unrelated hooks. Codex itself is optional and
 is not installed by this component. Its absence or an unused fresh installation
 does not prevent Claude sessions from appearing.
 

@@ -28,7 +28,7 @@ Ubuntu Server 24.04
 ├── claudex            — Claude Code on Xiaomi MiMo, plus a MiMo web-search MCP bridge
 ├── gws + gwsa         — Google Workspace CLI, one credential slot per account
 ├── agent-shared       — one instruction source rendered for Claude, Codex and OpenCode
-├── agent-attention    — Claude/Codex status panel in tmux (F12)
+├── agent-attention    — Claude/Codex status panel in tmux (retired, not enabled)
 ├── devbox-guard       — keeps ssh and tailscaled responsive under load
 ├── zsh + oh-my-zsh    — login shell with Starship, fzf, zoxide, bat, delta, uv, pnpm, fnm
 ├── tmux               — auto-attaches on login
@@ -179,12 +179,7 @@ Host dev-box
   Catppuccin Latte palette (`~/.config/starship.toml`).
 - **tmux** auto-attaches to a session named `fleet` if one exists, else `main` (created if
   needed), on every interactive login, so disconnects never lose work. Config is `~/.tmux.conf` — mouse on, 1-indexed windows,
-  `|`/`-` splits, and a shared **Claude Code + Codex attention panel** on F12. Green means
-  ready, amber needs input, blue working; completion waits for tracked sub-agents and active
-  Codex goals. Tap either line to open its exact pane and mark the alert read; READY stays
-  visible. Alt+a jumps to the next unread alert and Alt+d marks the current pane read.
-  The panel uses a local user service, with no Telegram sending. See
-  [setup details and tests](files/agent-attention/README.md).
+  and `|`/`-` splits.
   Mobile-friendly touches include a two-line status bar with tap-sized window targets, F1–F11
   and Alt+digit window switching, swipe-to-cycle on the status bar, and OSC 52 clipboard
   forwarding. Non-interactive shells (`ssh dev-box <cmd>`, provisioning) skip the attach.
